@@ -105,7 +105,7 @@ const AdminDashboard = () => {
       default: return 'bg-amber-100 text-amber-700 border border-amber-200';
     }
   };
-
+  
   // --- 1. LOGIN SCREEN ---
   if (!isAuthenticated) {
     return (
