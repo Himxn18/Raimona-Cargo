@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import image from './assets/image.png';
 
 const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);
@@ -170,11 +171,7 @@ const AdminDashboard = () => {
         <div className="bg-white/5 backdrop-blur-xl p-10 rounded-3xl shadow-2xl border border-white/10 w-full max-w-sm relative z-10 animate-enter" style={{ animationDelay: '150ms' }}>
           <div className="text-center mb-10 ">
             <div className="w-20 h-20 bg-white rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-lg shadow-blue-500/30 p-1">
-              <img 
-                src="https://i.postimg.cc/wjcnSxZ8/image.png" 
-                alt="Raimona Logo" 
-                className="w-full h-full object-contain drop-shadow-sm" 
-              />
+              <img src={image} alt="Raimona Cargo Logo" width="150" />
             </div>
             <h2 className="text-3xl font-bold text-white tracking-tight">Admin Portal</h2>
             <p className="text-slate-400 text-sm mt-2 font-semibold">Secure Logistics Management</p>
