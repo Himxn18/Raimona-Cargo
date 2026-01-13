@@ -337,7 +337,7 @@ const Booking = () => {
     
     /* SHADOW & INTERACTION */
     border border-white/10 shadow-xl shadow-[#234c6a]/30 
-    hover:shadow-[#234c6a]/50 hover:-translate-y-1 
+    hover:shadow-[#234c6a]/50 
     focus:ring-4 focus:ring-[#234c6a]/50 transition-all
   "
 >

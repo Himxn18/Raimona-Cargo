@@ -385,8 +385,8 @@ const Contact = () => {
             {[
               { q: 'What are your shipping rates?', a: 'Our rates vary based on destination, weight, and service type. Please contact us for a custom quote.' },
               { q: 'How long does delivery take?', a: 'Delivery times range from 1-2 days for express to 5-7 days for standard shipping.' },
-              { q: 'Do you offer insurance?', a: 'Yes, we offer comprehensive cargo insurance for all shipments to ensure your goods are protected.' },
-              { q: 'Can I track my shipment?', a: 'Absolutely! Use our tracking page with your consignment number for real-time status updates.' }
+              { q: 'Which areas do you service?', a: 'We specialize in logistics across Northeast India, with extensive coverage throughout Assam and Mizoram.' },
+              { q: 'Do you offer door-to-door pickup?', a: 'Yes, we provide convenient door-to-door pickup and delivery services for both commercial and personal shipments.' }
             ].map((faq, index) => (
               <div key={index} className="bg-white/5 backdrop-blur-sm p-6 rounded-2xl border border-white/5 hover:bg-white/10 transition-all">
                 <h4 className="text-lg font-bold text-slate-200 mb-2 flex items-center gap-3">
