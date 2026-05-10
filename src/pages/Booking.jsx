@@ -9,7 +9,8 @@ const Booking = () => {
     fullName: '',
     email: '',
     phone: '',
-    address: '',
+    address: '', // This acts as the Pickup Address
+    destinationAddress: '', // This is the Destination Address
     productDescription: '',
     orderType: 'box_count',
     weight: '',
@@ -29,7 +30,7 @@ const Booking = () => {
     setLoading(true)
 
     // Basic Validation
-    if (!formData.fullName || !formData.email || !formData.phone || !formData.address || !formData.productDescription) {
+    if (!formData.fullName || !formData.email || !formData.phone || !formData.address || !formData.destinationAddress || !formData.productDescription) {
       alert("Please fill in all required fields.")
       setLoading(false)
       return
@@ -47,6 +48,7 @@ const Booking = () => {
     }
 
     try {
+      // Create a small delay for animation and fetch request
       const minAnimationTime = new Promise(resolve => setTimeout(resolve, 2000));
       const apiCall = fetch('https://transport-backend-i5go.onrender.com/api/book', {
         method: 'POST',
@@ -56,33 +58,30 @@ const Booking = () => {
 
       const [response] = await Promise.all([apiCall, minAnimationTime]);
 
-      // --- NEW ERROR HANDLING START ---
+      // JSON Safety Check
       const contentType = response.headers.get("content-type");
-      
-      // Check if response is NOT JSON (e.g., HTML error page from a crash)
       if (!contentType || !contentType.includes("application/json")) {
-        const text = await response.text(); // Get the raw text (likely HTML)
+        const text = await response.text();
         console.error("Non-JSON response from server:", text);
         throw new Error("Server returned a non-JSON response. Check server logs.");
       }
-      // --- NEW ERROR HANDLING END ---
 
       const data = await response.json()
 
       if (data.success) {
         navigate(`/invoice/${data.bookingId}`)
       } else {
-        alert('Booking failed: ' + (data.error || 'Unknown error')) // Show the actual error message
+        alert('Booking failed: ' + (data.error || 'Unknown error'))
         setLoading(false)
       }
     } catch (error) {
-      console.error('Full Error Details:', error) // Look at this in Console
+      console.error('Full Error Details:', error)
       alert('Server error. Is Flask running?')
       setLoading(false)
     }
   }
 
-  // --- FULL SCREEN LOADER COMPONENT ---
+  // --- FULL SCREEN LOADER ---
   if (loading) {
     return (
       <div className="fixed inset-0 z-50 bg-[#0f172a] flex flex-col items-center justify-center overflow-hidden">
@@ -124,11 +123,10 @@ const Booking = () => {
     )
   }
 
-  // --- MAIN UI ---
   return (
     <div className="min-h-screen bg-[#0f172a] relative overflow-hidden font-sans text-slate-300">
       
-      {/* --- ANIMATIONS & BACKGROUND --- */}
+      {/* Background Animations */}
       <style>{`
         @keyframes fadeInUpPremium {
           0% { opacity: 0; transform: translateY(40px) scale(0.96); filter: blur(10px); }
@@ -153,7 +151,6 @@ const Booking = () => {
         .group:hover .animate-wiggle { animation: wiggle 0.4s ease-in-out; }
       `}</style>
 
-      {/* Background Mesh */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-blue-800/20 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 animate-float-1"></div>
           <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-purple-900/30 rounded-full blur-[100px] translate-y-1/3 -translate-x-1/4 animate-float-2"></div>
@@ -161,7 +158,6 @@ const Booking = () => {
       
       <div className="container mx-auto px-4 relative z-10 pt-28 pb-20">
         
-        {/* Header */}
         <div className="text-center mb-12 animate-enter">
           <span className="inline-block py-1 px-3 rounded-full bg-blue-500/10 border border-blue-400/20 text-blue-200 text-xs font-bold tracking-widest uppercase mb-4 backdrop-blur-sm">
              Start Your Order
@@ -174,7 +170,6 @@ const Booking = () => {
           </p>
         </div>
 
-        {/* Form Card (Dark Glassmorphism) */}
         <form 
           onSubmit={handleSubmit} 
           className="max-w-4xl mx-auto bg-white/5 backdrop-blur-xl shadow-2xl rounded-3xl overflow-hidden border border-white/10 animate-enter"
@@ -197,9 +192,6 @@ const Booking = () => {
                         <input type="text" name="fullName" value={formData.fullName} onChange={handleChange} required 
                             className="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-slate-600 hover:bg-slate-900/70" 
                             placeholder="John Doe"/>
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" /></svg>
-                        </div>
                     </div>
                  </div>
 
@@ -210,9 +202,6 @@ const Booking = () => {
                         <input type="email" name="email" value={formData.email} onChange={handleChange} required 
                             className="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-slate-600 hover:bg-slate-900/70" 
                             placeholder="name@example.com"/>
-                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
-                         </div>
                     </div>
                  </div>
 
@@ -223,19 +212,29 @@ const Booking = () => {
                         <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required 
                             className="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-slate-600 hover:bg-slate-900/70" 
                             placeholder="+91..."/>
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
-                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" /></svg>
-                        </div>
                     </div>
                  </div>
 
-                 {/* Address */}
+                 {/* Pickup Address */}
                  <div className="relative group">
                     <label className="block mb-2 text-xs font-bold text-slate-400 uppercase tracking-wide">Pickup Address</label>
                     <div className="relative">
                         <input type="text" name="address" value={formData.address} onChange={handleChange} required 
                             className="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-slate-600 hover:bg-slate-900/70" 
-                            placeholder="Complete Address"/>
+                            placeholder="Complete Pickup Address"/>
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>
+                        </div>
+                    </div>
+                 </div>
+
+                 {/* Destination Address */}
+                 <div className="relative group">
+                    <label className="block mb-2 text-xs font-bold text-slate-400 uppercase tracking-wide">Destination Address</label>
+                    <div className="relative">
+                        <input type="text" name="destinationAddress" value={formData.destinationAddress} onChange={handleChange} required 
+                            className="w-full pl-10 pr-4 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all text-white placeholder-slate-600 hover:bg-slate-900/70" 
+                            placeholder="Complete Destination Address"/>
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
                              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>
                         </div>
@@ -264,95 +263,69 @@ const Booking = () => {
                  {/* Measurement Card */}
                  <div className="bg-white/5 p-6 rounded-2xl md:col-span-2 border border-white/10 relative overflow-hidden">
                     <div className="grid md:grid-cols-2 gap-6 items-end relative z-10">
-                       <div>
-                          <label className="block mb-3 text-sm font-bold text-slate-300">Measurement Type</label>
-                          <div className="flex gap-2 p-1 bg-slate-900/50 border border-slate-700 rounded-xl">
-                            <button type="button" 
-                                onClick={() => setFormData(prev => ({ ...prev, orderType: 'box_count' }))}
-                                className={`flex-1 py-2 px-3 rounded-lg text-sm font-bold transition-all ${formData.orderType === 'box_count' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-                                📦 Box Count
-                            </button>
-                            <button type="button" 
-                                onClick={() => setFormData(prev => ({ ...prev, orderType: 'weight' }))}
-                                className={`flex-1 py-2 px-3 rounded-lg text-sm font-bold transition-all ${formData.orderType === 'weight' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
-                                ⚖️ Weight
-                            </button>
-                          </div>
-                       </div>
-                       
-                       <div>
-                          <label className="block mb-2 text-xs font-bold text-slate-400 uppercase tracking-wide">
-                              {formData.orderType === 'weight' ? 'Total Weight' : 'Total Boxes'}
-                          </label>
-                          <div className="relative">
-                            <input 
-                                type="number" 
-                                name={formData.orderType === 'weight' ? 'weight' : 'boxCount'} 
-                                value={formData.orderType === 'weight' ? formData.weight : formData.boxCount} 
-                                onChange={handleChange} 
-                                className="w-full pl-4 pr-12 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner font-bold text-white text-lg placeholder-slate-600" 
-                                placeholder="0"
-                            />
-                            <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-500 font-bold">
-                                {formData.orderType === 'weight' ? 'KG' : 'BOX'}
-                            </div>
-                          </div>
-                       </div>
+                        <div>
+                           <label className="block mb-3 text-sm font-bold text-slate-300">Measurement Type</label>
+                           <div className="flex gap-2 p-1 bg-slate-900/50 border border-slate-700 rounded-xl">
+                             <button type="button" 
+                                 onClick={() => setFormData(prev => ({ ...prev, orderType: 'box_count' }))}
+                                 className={`flex-1 py-2 px-3 rounded-lg text-sm font-bold transition-all ${formData.orderType === 'box_count' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                                 📦 Box Count
+                             </button>
+                             <button type="button" 
+                                 onClick={() => setFormData(prev => ({ ...prev, orderType: 'weight' }))}
+                                 className={`flex-1 py-2 px-3 rounded-lg text-sm font-bold transition-all ${formData.orderType === 'weight' ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'}`}>
+                                 ⚖️ Weight
+                             </button>
+                           </div>
+                        </div>
+                        
+                        <div>
+                           <label className="block mb-2 text-xs font-bold text-slate-400 uppercase tracking-wide">
+                               {formData.orderType === 'weight' ? 'Total Weight' : 'Total Boxes'}
+                           </label>
+                           <div className="relative">
+                             <input 
+                                 type="number" 
+                                 name={formData.orderType === 'weight' ? 'weight' : 'boxCount'} 
+                                 value={formData.orderType === 'weight' ? formData.weight : formData.boxCount} 
+                                 onChange={handleChange} 
+                                 className="w-full pl-4 pr-12 py-3 bg-slate-900/50 border border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-inner font-bold text-white text-lg placeholder-slate-600" 
+                                 placeholder="0"
+                             />
+                             <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-slate-500 font-bold">
+                                 {formData.orderType === 'weight' ? 'KG' : 'BOX'}
+                             </div>
+                           </div>
+                        </div>
                     </div>
                  </div>
               </div>
             </div>
 
-            {/* --- ACTION AREA --- */}
             <div className="mt-12 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-6">
               <p className="text-xs text-slate-500 font-medium">
                 <span className="text-red-400 text-lg align-middle mr-1">*</span> 
                 All fields required for digital invoicing.
               </p>
 
-              {/* Place this <style> block inside the return statement, preferably near the top or just before the button */}
-<style>{`
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(-12deg); }
-    75% { transform: rotate(12deg); }
-  }
-  .group:hover .animate-wiggle {
-    animation: wiggle 0.4s ease-in-out;
-  }
-`}</style>
-
-<button 
-  type="submit" 
-  className="
-    w-full md:w-auto px-10 py-4 rounded-xl 
-    group relative overflow-hidden
-    
-    /* GRADIENT ANIMATION (Matches Invoice Button) */
-    bg-gradient-to-r from-[#234c6a] via-[#4f83a6] to-[#234c6a] 
-    bg-[length:200%_auto] hover:bg-right transition-[background-position] duration-500 ease-out
-    
-    /* TEXT & LAYOUT */
-    text-white font-bold tracking-wide text-lg flex items-center justify-center gap-3
-    
-    /* SHADOW & INTERACTION */
-    border border-white/10 shadow-xl shadow-[#234c6a]/30 
-    hover:shadow-[#234c6a]/50 
-    focus:ring-4 focus:ring-[#234c6a]/50 transition-all
-  "
->
-  <span>Confirm & Proceed</span>
-  
-  {/* ICON WITH WIGGLE ANIMATION */}
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    className="h-5 w-5 opacity-90 animate-wiggle" 
-    viewBox="0 0 20 20" 
-    fill="currentColor"
-  >
-    <path fillRule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
-  </svg>
-</button>
+              <button 
+                type="submit" 
+                className="
+                  w-full md:w-auto px-10 py-4 rounded-xl 
+                  group relative overflow-hidden
+                  bg-gradient-to-r from-[#234c6a] via-[#4f83a6] to-[#234c6a] 
+                  bg-[length:200%_auto] hover:bg-right transition-[background-position] duration-500 ease-out
+                  text-white font-bold tracking-wide text-lg flex items-center justify-center gap-3
+                  border border-white/10 shadow-xl shadow-[#234c6a]/30 
+                  hover:shadow-[#234c6a]/50 
+                  focus:ring-4 focus:ring-[#234c6a]/50 transition-all
+                "
+              >
+                <span>Confirm & Proceed</span>
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 opacity-90 animate-wiggle" viewBox="0 0 20 20" fill="currentColor">
+                  <path fillRule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clipRule="evenodd" />
+                </svg>
+              </button>
             </div>
 
           </div>

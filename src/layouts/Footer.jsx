@@ -8,7 +8,6 @@ const Footer = () => {
   const developers = [
     { name: "Dimpal Baishya", linkedin: "https://www.linkedin.com/in/dimpal-baishya-a008a1249/" },
     { name: "Himan Kashyap", linkedin: "https://www.linkedin.com/in/himan-kashyap-1278492a1/" },
-    { name: "Jishnujit Sharma", linkedin: "https://www.linkedin.com/in/jishnujit-sharma-688b60248/" }
   ];
 
   return (
